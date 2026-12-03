@@ -1,6 +1,9 @@
 
 from fastapi import FastAPI
+
 from app.api.resume import router as resume_router
+from app.api.job_description import router as job_description_router
+
 
 app = FastAPI(
     title="AI Resume Analyzer",
@@ -25,4 +28,14 @@ def health_check():
     }
 
 
-app.include_router(resume_router, prefix="/api", tags=["Resume"])
+app.include_router(
+    resume_router,
+    prefix="/api",
+    tags=["Resume"]
+)
+
+app.include_router(
+    job_description_router,
+    prefix="/api",
+    tags=["Job Description"]
+)
