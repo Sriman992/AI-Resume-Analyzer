@@ -47,9 +47,35 @@ def classify_heading(line: str) -> str | None:
     return None
 
 
+
+def normalize_job_description_format(text: str) -> str:
+    """
+    Insert line breaks around recognized section headings.
+    Supports continuous and multiline job descriptions.
+    """
+
+    headings = REQUIRED_HEADINGS + PREFERRED_HEADINGS
+
+    heading_pattern = "|".join(
+        f"(?:{heading})"
+        for heading in headings
+    )
+
+    pattern = re.compile(
+        rf"\b({heading_pattern})\s*:",
+        re.IGNORECASE
+    )
+
+    return pattern.sub(
+        lambda match: "\n" + match.group(1) + ":\n",
+        text.strip()
+    )
+
+
 def extract_job_title(text: str) -> str | None:
     for line in text.splitlines():
         match = TITLE_PATTERN.match(line)
+
         if match:
             return match.group(1).strip()
 
@@ -59,6 +85,8 @@ def extract_job_title(text: str) -> str | None:
 def extract_job_description(text: str) -> dict:
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Job description cannot be empty.")
+
+    text = normalize_job_description_format(text)
 
     sections = {
         "required": [],

@@ -131,3 +131,31 @@ def test_role_label_extracts_job_title():
 
     assert result["job_title"] == "Backend Developer"
 
+
+def test_continuous_job_description_format():
+    text = (
+        "Job Title: Python Developer "
+        "Requirements: Python SQL Machine Learning Git "
+        "Preferred Skills: React Docker AWS"
+    )
+
+    result = extract_job_description(text)
+
+    assert result["job_title"] == "Python Developer"
+
+    assert result["required_skills"] == [
+        "Python",
+        "SQL",
+        "Machine Learning",
+        "Git"
+    ]
+
+    assert set(result["preferred_skills"]) == {
+        "React",
+        "Docker",
+        "AWS"
+    }
+
+    assert result["unclassified_skills"] == []
+
+
